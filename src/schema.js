@@ -1,0 +1,143 @@
+// Definisi isian formulir. Setiap `name` memakai titik untuk membentuk objek bertingkat.
+
+const person = (p, { bin = 'Bin/Binti', binHint = '' } = {}) => [
+  { name: `${p}.nama`, label: 'Nama lengkap dan alias', wide: true },
+  { name: `${p}.bin`, label: bin, hint: binHint },
+  { name: `${p}.nik`, label: 'NIK', nik: true },
+  { name: `${p}.tempatLahir`, label: 'Tempat lahir' },
+  { name: `${p}.tanggalLahir`, label: 'Tanggal lahir', type: 'date' },
+  { name: `${p}.kewarganegaraan`, label: 'Kewarganegaraan', value: 'Indonesia' },
+  { name: `${p}.agama`, label: 'Agama', value: 'Islam' },
+  { name: `${p}.pekerjaan`, label: 'Pekerjaan' },
+  { name: `${p}.alamat`, label: 'Alamat', type: 'textarea', wide: true },
+];
+
+const AUTO_BIN = 'Kosongkan untuk memakai nama ayah otomatis';
+
+export const SECTIONS = [
+  {
+    id: 'surat',
+    title: 'Desa/Kelurahan & Surat',
+    desc: 'Dipakai di N1, N6, dan Surat Keterangan Wali Nikah.',
+    fields: [
+      { name: 'surat.desa', label: 'Desa/Kelurahan' },
+      { name: 'surat.kecamatan', label: 'Kecamatan' },
+      { name: 'surat.kabupaten', label: 'Kabupaten/Kota' },
+      { name: 'surat.kepalaDesa', label: 'Nama Kepala Desa/Lurah' },
+      { name: 'surat.tempat', label: 'Tempat surat dibuat', placeholder: 'cth. Denpasar' },
+      { name: 'surat.tanggal', label: 'Tanggal surat', type: 'date', today: true },
+      { heading: 'Nomor surat (opsional)' },
+      { name: 'surat.nomorN1Suami', label: 'Nomor N1 calon suami' },
+      { name: 'surat.nomorN1Istri', label: 'Nomor N1 calon istri' },
+      { name: 'surat.nomorN6', label: 'Nomor N6 (kematian)' },
+      { name: 'surat.nomorWali', label: 'Nomor Ket. Wali Nikah' },
+    ],
+  },
+  {
+    id: 'suami',
+    title: 'Calon Suami',
+    fields: [
+      ...person('suami', { bin: 'Bin (nama ayah)', binHint: AUTO_BIN }),
+      { name: 'suami.status', label: 'Status perkawinan', type: 'select', options: ['Jejaka', 'Duda', 'Beristri'] },
+      { name: 'suami.istriKe', label: 'Beristri ke-', type: 'number', showIf: (d) => d.suami?.status === 'Beristri' },
+      { name: 'suami.pasanganTerdahulu', label: 'Nama istri terdahulu', wide: true, showIf: (d) => d.suami?.status !== 'Jejaka' },
+    ],
+  },
+  {
+    id: 'istri',
+    title: 'Calon Istri',
+    fields: [
+      ...person('istri', { bin: 'Binti (nama ayah)', binHint: AUTO_BIN }),
+      { name: 'istri.status', label: 'Status perkawinan', type: 'select', options: ['Perawan', 'Janda'] },
+      { name: 'istri.pasanganTerdahulu', label: 'Nama suami terdahulu', wide: true, showIf: (d) => d.istri?.status === 'Janda' },
+    ],
+  },
+  {
+    id: 'ortuSuami',
+    title: 'Orang Tua Calon Suami',
+    fields: [{ heading: 'Ayah' }, ...person('ortuSuami.ayah', { bin: 'Bin' }), { heading: 'Ibu' }, ...person('ortuSuami.ibu', { bin: 'Binti' })],
+  },
+  {
+    id: 'ortuIstri',
+    title: 'Orang Tua Calon Istri',
+    fields: [{ heading: 'Ayah' }, ...person('ortuIstri.ayah', { bin: 'Bin' }), { heading: 'Ibu' }, ...person('ortuIstri.ibu', { bin: 'Binti' })],
+  },
+  {
+    id: 'akad',
+    title: 'Rencana Akad Nikah',
+    desc: 'Dipakai di N2 dan Surat Keterangan Wali Nikah.',
+    fields: [
+      { name: 'akad.kuaKecamatan', label: 'KUA Kecamatan', value: 'Denpasar Timur' },
+      { name: 'akad.kuaKota', label: 'Kabupaten/Kota KUA', value: 'Denpasar' },
+      { name: 'akad.tanggal', label: 'Tanggal akad', type: 'date' },
+      { name: 'akad.jam', label: 'Jam akad', type: 'time' },
+      { name: 'akad.zona', label: 'Zona waktu', type: 'select', options: ['WITA', 'WIB', 'WIT'] },
+      { name: 'akad.pemohon', label: 'Nama pemohon (N2)', hint: 'Kosongkan untuk memakai nama calon suami' },
+      { name: 'akad.tempat', label: 'Tempat akad nikah', wide: true },
+      { name: 'akad.dokumenTambahan', label: 'Dokumen tambahan (N2 no. 8–13)', type: 'textarea', wide: true, hint: 'Satu dokumen per baris, maksimal 6' },
+    ],
+  },
+  {
+    id: 'wali',
+    title: 'Wali Nikah',
+    fields: [
+      { name: 'wali.dariAyah', label: 'Wali adalah ayah kandung calon istri (data diambil otomatis)', type: 'checkbox', value: true, wide: true },
+      ...[
+        { name: 'wali.hubungan', label: 'Hubungan dengan calon istri', placeholder: 'cth. kakek, saudara laki-laki kandung', wide: true },
+        { name: 'wali.nama', label: 'Nama lengkap dan alias', wide: true },
+        { name: 'wali.tempatLahir', label: 'Tempat lahir' },
+        { name: 'wali.tanggalLahir', label: 'Tanggal lahir', type: 'date' },
+        { name: 'wali.kewarganegaraan', label: 'Kewarganegaraan', value: 'Indonesia' },
+        { name: 'wali.agama', label: 'Agama', value: 'Islam' },
+        { name: 'wali.pekerjaan', label: 'Pekerjaan' },
+        { name: 'wali.alamat', label: 'Tempat tinggal', type: 'textarea', wide: true },
+      ].map((f) => ({ ...f, showIf: (d) => !d.wali?.dariAyah })),
+    ],
+  },
+  {
+    id: 'n6',
+    title: 'Keterangan Kematian (N6)',
+    desc: 'Hanya untuk calon yang berstatus duda/janda karena pasangannya meninggal.',
+    doc: 'N6',
+    fields: [
+      {
+        name: 'n6.pasangan', label: 'Yang ditinggal', type: 'select', wide: true,
+        options: [['istri', 'Calon istri (almarhum adalah suaminya)'], ['suami', 'Calon suami (almarhumah adalah istrinya)']],
+      },
+      { heading: 'Data almarhum/almarhumah' },
+      ...person('n6.almarhum'),
+      { name: 'n6.tanggalMeninggal', label: 'Tanggal meninggal', type: 'date' },
+      { name: 'n6.tempatMeninggal', label: 'Tempat meninggal' },
+    ],
+  },
+];
+
+// Melengkapi data otomatis sebelum dibuat PDF
+export function prepare(raw) {
+  const d = structuredClone(raw);
+  for (const k of ['surat', 'suami', 'istri', 'akad', 'wali', 'n6']) d[k] ||= {};
+  d.ortuSuami ||= {}; d.ortuIstri ||= {};
+  d.ortuSuami.ayah ||= {}; d.ortuSuami.ibu ||= {}; d.ortuIstri.ayah ||= {}; d.ortuIstri.ibu ||= {};
+  d.suami.bin ||= d.ortuSuami.ayah.nama;
+  d.istri.bin ||= d.ortuIstri.ayah.nama;
+  d.akad.pemohon ||= d.suami.nama;
+  if (d.wali.dariAyah) d.wali = { ...d.ortuIstri.ayah, hubungan: 'ayah kandung' };
+  return d;
+}
+
+export const SAMPLE = {
+  surat: { desa: 'Sumerta Kelod', kecamatan: 'Denpasar Timur', kabupaten: 'Kota Denpasar', kepalaDesa: 'I Made Contoh', tempat: 'Denpasar', nomorN1Suami: '474.2/001/SK/2026', nomorN1Istri: '474.2/002/SK/2026' },
+  suami: { nama: 'Ahmad Fauzi', nik: '5171010101950001', tempatLahir: 'Denpasar', tanggalLahir: '1995-01-01', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Karyawan Swasta', alamat: 'Jl. Contoh No. 1, Sumerta Kelod, Denpasar Timur', status: 'Jejaka' },
+  istri: { nama: 'Siti Aminah', nik: '5171014202970002', tempatLahir: 'Jember', tanggalLahir: '1997-02-02', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Guru', alamat: 'Jl. Contoh No. 2, Sumerta Kelod, Denpasar Timur', status: 'Perawan' },
+  ortuSuami: {
+    ayah: { nama: 'Abdullah', bin: 'Hasan', nik: '5171010101650003', tempatLahir: 'Banyuwangi', tanggalLahir: '1965-03-03', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Wiraswasta', alamat: 'Jl. Contoh No. 1, Denpasar' },
+    ibu: { nama: 'Fatimah', bin: 'Umar', nik: '5171014404680004', tempatLahir: 'Banyuwangi', tanggalLahir: '1968-04-04', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Mengurus Rumah Tangga', alamat: 'Jl. Contoh No. 1, Denpasar' },
+  },
+  ortuIstri: {
+    ayah: { nama: 'Muhammad Yusuf', bin: 'Ali', nik: '5171010505660005', tempatLahir: 'Jember', tanggalLahir: '1966-05-05', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Petani', alamat: 'Jl. Contoh No. 2, Denpasar' },
+    ibu: { nama: 'Khadijah', bin: 'Salim', nik: '5171014606700006', tempatLahir: 'Jember', tanggalLahir: '1970-06-06', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Mengurus Rumah Tangga', alamat: 'Jl. Contoh No. 2, Denpasar' },
+  },
+  akad: { kuaKecamatan: 'Denpasar Timur', kuaKota: 'Denpasar', tanggal: '2027-01-16', jam: '09:00', zona: 'WITA', tempat: 'Masjid Contoh, Denpasar Timur' },
+  wali: { dariAyah: true },
+  n6: { pasangan: 'istri' },
+};

@@ -1,0 +1,42 @@
+# SANIKAH
+
+Generator formulir nikah otomatis. Isi data sekali, lalu formulir berikut terisi dan bisa diunduh dalam satu PDF:
+
+- Model N1 – Pengantar Nikah (calon suami & calon istri)
+- Model N2 – Permohonan Kehendak Perkawinan
+- Model N4 – Persetujuan Calon Pengantin
+- Model N5 – Surat Izin Orang Tua (calon suami & calon istri)
+- Model N6 – Surat Keterangan Kematian (opsional)
+- Surat Keterangan Wali Nikah
+
+PDF dibuat di browser (jsPDF), tanpa server dan tanpa database. Data tersimpan otomatis di
+`localStorage` browser sebagai **Riwayat**, jadi bisa dibuka dan diperbaiki lagi nanti.
+Gunakan **Ekspor cadangan / Impor** untuk memindahkan data ke perangkat lain.
+
+## Menjalankan di komputer
+
+```bash
+npm install
+npm run dev      # buka http://localhost:5173
+```
+
+## Deploy ke Vercel
+
+**Lewat GitHub (disarankan):**
+1. Unggah folder ini ke repository GitHub (folder `node_modules` dan `dist` tidak perlu diunggah).
+2. Di https://vercel.com, pilih **Add New → Project**, lalu pilih repository tersebut.
+3. Vercel otomatis mendeteksi **Vite** (Build Command `npm run build`, Output `dist`). Klik **Deploy**.
+
+**Lewat Vercel CLI:**
+```bash
+npm i -g vercel
+vercel          # deploy pratinjau
+vercel --prod   # deploy produksi
+```
+
+## Struktur
+
+- `src/schema.js` – daftar isian formulir, data contoh, pengisian otomatis (bin/binti, wali, pemohon)
+- `src/pdf.js` – tata letak setiap formulir PDF
+- `src/main.js` – tampilan, riwayat (localStorage), pratinjau, unduh
+- `MODEL N1-N6.pdf` – formulir asli sebagai acuan
