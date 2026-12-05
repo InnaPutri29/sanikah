@@ -20,11 +20,11 @@ export const SECTIONS = [
     title: 'Desa/Kelurahan & Surat',
     desc: 'Dipakai di N1, N6, dan Surat Keterangan Wali Nikah.',
     fields: [
-      { name: 'surat.desa', label: 'Desa/Kelurahan' },
-      { name: 'surat.kecamatan', label: 'Kecamatan' },
-      { name: 'surat.kabupaten', label: 'Kabupaten/Kota' },
+      { name: 'surat.desa', label: 'Desa/Kelurahan', value: 'Cirea' },
+      { name: 'surat.kecamatan', label: 'Kecamatan', value: 'Mandirancan' },
+      { name: 'surat.kabupaten', label: 'Kabupaten/Kota', value: 'Kuningan' },
       { name: 'surat.kepalaDesa', label: 'Nama Kepala Desa/Lurah' },
-      { name: 'surat.tempat', label: 'Tempat surat dibuat', placeholder: 'cth. Denpasar' },
+      { name: 'surat.tempat', label: 'Tempat surat dibuat', placeholder: 'cth. Cirea' },
       { name: 'surat.tanggal', label: 'Tanggal surat', type: 'date', today: true },
       { heading: 'Nomor surat (opsional)' },
       { name: 'surat.nomorN1Suami', label: 'Nomor N1 calon suami' },
@@ -67,11 +67,11 @@ export const SECTIONS = [
     title: 'Rencana Akad Nikah',
     desc: 'Dipakai di N2 dan Surat Keterangan Wali Nikah.',
     fields: [
-      { name: 'akad.kuaKecamatan', label: 'KUA Kecamatan', value: 'Denpasar Timur' },
-      { name: 'akad.kuaKota', label: 'Kabupaten/Kota KUA', value: 'Denpasar' },
+      { name: 'akad.kuaKecamatan', label: 'KUA Kecamatan', value: 'Mandirancan' },
+      { name: 'akad.kuaKota', label: 'Kabupaten/Kota KUA', value: 'Kuningan' },
       { name: 'akad.tanggal', label: 'Tanggal akad', type: 'date' },
       { name: 'akad.jam', label: 'Jam akad', type: 'time' },
-      { name: 'akad.zona', label: 'Zona waktu', type: 'select', options: ['WITA', 'WIB', 'WIT'] },
+      { name: 'akad.zona', label: 'Zona waktu', type: 'select', options: ['WIB', 'WITA', 'WIT'] },
       { name: 'akad.pemohon', label: 'Nama pemohon (N2)', hint: 'Kosongkan untuk memakai nama calon suami' },
       { name: 'akad.tempat', label: 'Tempat akad nikah', wide: true },
       { name: 'akad.dokumenTambahan', label: 'Dokumen tambahan (N2 no. 8–13)', type: 'textarea', wide: true, hint: 'Satu dokumen per baris, maksimal 6' },
@@ -126,18 +126,18 @@ export function prepare(raw) {
 }
 
 export const SAMPLE = {
-  surat: { desa: 'Sumerta Kelod', kecamatan: 'Denpasar Timur', kabupaten: 'Kota Denpasar', kepalaDesa: 'I Made Contoh', tempat: 'Denpasar', nomorN1Suami: '474.2/001/SK/2026', nomorN1Istri: '474.2/002/SK/2026' },
-  suami: { nama: 'Ahmad Fauzi', nik: '5171010101950001', tempatLahir: 'Denpasar', tanggalLahir: '1995-01-01', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Karyawan Swasta', alamat: 'Jl. Contoh No. 1, Sumerta Kelod, Denpasar Timur', status: 'Jejaka' },
-  istri: { nama: 'Siti Aminah', nik: '5171014202970002', tempatLahir: 'Jember', tanggalLahir: '1997-02-02', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Guru', alamat: 'Jl. Contoh No. 2, Sumerta Kelod, Denpasar Timur', status: 'Perawan' },
+  surat: { desa: 'Cirea', kecamatan: 'Mandirancan', kabupaten: 'Kuningan', kepalaDesa: 'I Made Contoh', tempat: 'Cirea', nomorN1Suami: '474.2/001/SK/2026', nomorN1Istri: '474.2/002/SK/2026' },
+  suami: { nama: 'Ahmad Fauzi', nik: '3208010101950001', tempatLahir: 'Kuningan', tanggalLahir: '1995-01-01', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Karyawan Swasta', alamat: 'Dusun Contoh RT 01/RW 01, Desa Cirea, Kec. Mandirancan', status: 'Jejaka' },
+  istri: { nama: 'Siti Aminah', nik: '3208014202970002', tempatLahir: 'Cirebon', tanggalLahir: '1997-02-02', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Guru', alamat: 'Dusun Contoh RT 02/RW 01, Desa Cirea, Kec. Mandirancan', status: 'Perawan' },
   ortuSuami: {
-    ayah: { nama: 'Abdullah', bin: 'Hasan', nik: '5171010101650003', tempatLahir: 'Banyuwangi', tanggalLahir: '1965-03-03', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Wiraswasta', alamat: 'Jl. Contoh No. 1, Denpasar' },
-    ibu: { nama: 'Fatimah', bin: 'Umar', nik: '5171014404680004', tempatLahir: 'Banyuwangi', tanggalLahir: '1968-04-04', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Mengurus Rumah Tangga', alamat: 'Jl. Contoh No. 1, Denpasar' },
+    ayah: { nama: 'Abdullah', bin: 'Hasan', nik: '3208010101650003', tempatLahir: 'Kuningan', tanggalLahir: '1965-03-03', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Wiraswasta', alamat: 'Dusun Contoh RT 01/RW 01, Cirea' },
+    ibu: { nama: 'Fatimah', bin: 'Umar', nik: '3208014404680004', tempatLahir: 'Kuningan', tanggalLahir: '1968-04-04', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Mengurus Rumah Tangga', alamat: 'Dusun Contoh RT 01/RW 01, Cirea' },
   },
   ortuIstri: {
-    ayah: { nama: 'Muhammad Yusuf', bin: 'Ali', nik: '5171010505660005', tempatLahir: 'Jember', tanggalLahir: '1966-05-05', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Petani', alamat: 'Jl. Contoh No. 2, Denpasar' },
-    ibu: { nama: 'Khadijah', bin: 'Salim', nik: '5171014606700006', tempatLahir: 'Jember', tanggalLahir: '1970-06-06', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Mengurus Rumah Tangga', alamat: 'Jl. Contoh No. 2, Denpasar' },
+    ayah: { nama: 'Muhammad Yusuf', bin: 'Ali', nik: '3208010505660005', tempatLahir: 'Cirebon', tanggalLahir: '1966-05-05', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Petani', alamat: 'Dusun Contoh RT 02/RW 01, Cirea' },
+    ibu: { nama: 'Khadijah', bin: 'Salim', nik: '3208014606700006', tempatLahir: 'Cirebon', tanggalLahir: '1970-06-06', kewarganegaraan: 'Indonesia', agama: 'Islam', pekerjaan: 'Mengurus Rumah Tangga', alamat: 'Dusun Contoh RT 02/RW 01, Cirea' },
   },
-  akad: { kuaKecamatan: 'Denpasar Timur', kuaKota: 'Denpasar', tanggal: '2027-01-16', jam: '09:00', zona: 'WITA', tempat: 'Masjid Contoh, Denpasar Timur' },
+  akad: { kuaKecamatan: 'Mandirancan', kuaKota: 'Kuningan', tanggal: '2027-01-16', jam: '09:00', zona: 'WIB', tempat: 'Masjid Contoh, Desa Cirea' },
   wali: { dariAyah: true },
   n6: { pasangan: 'istri' },
 };
