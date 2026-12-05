@@ -77,7 +77,7 @@ function personCard(a, i, jenis) {
   const chips = [a.hubungan, a.jk].filter(Boolean).map((t) => `<span class="chip">${esc(t)}</span>`).join('');
   const fields = FIELDS.filter((f) => !f[4] || f[4] === jenis).map(([k, label, type, wide]) => `
     <label class="ocr-field${wide ? ' wide' : ''}"><span>${label}</span>
-      <input type="${type}" data-k="${k}" value="${esc(a[k])}"${k === 'nik' ? ' inputmode="numeric" maxlength="16"' : ''}></label>`).join('');
+      <input type="${type}" data-k="${k}" value="${esc(a[k])}"${k === 'nik' ? ' data-nik inputmode="numeric" maxlength="16"' : ''}></label>`).join('');
   return `
     <div class="ocr-person" data-i="${i}">
       <div class="ocr-head">

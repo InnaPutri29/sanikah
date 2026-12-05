@@ -13,6 +13,15 @@ PDF dibuat di browser (jsPDF), tanpa server dan tanpa database. Data tersimpan o
 `localStorage` browser sebagai **Riwayat**, jadi bisa dibuka dan diperbaiki lagi nanti.
 Gunakan **Ekspor cadangan / Impor** untuk memindahkan data ke perangkat lain.
 
+Fitur lain:
+- **Cek kelengkapan** sebelum cetak (NIK 16 digit, isian wajib, tanggal akad) dan **peringatan usia**
+  (di bawah 21 → N5 dicentang otomatis; di bawah 19 → perlu dispensasi kawin).
+- **Dokumen tambahan N2 otomatis** sesuai keadaan (N5, N6, keterangan wali, akta cerai, dispensasi).
+- **N1 dari desa lain** untuk calon yang berasal dari luar desa.
+- **Unduh per formulir** (tombol PDF di samping tiap formulir).
+- **Ekspor/Impor Excel** (.xlsx) untuk rekap data; semua sel disimpan sebagai teks agar NIK tidak berubah.
+- **PWA**: bisa dipasang di HP/komputer seperti aplikasi dan tetap jalan tanpa internet.
+
 **Isi otomatis dari foto KK/KTP (beta):** foto dibaca dengan OCR [Tesseract.js](https://tesseract.projectnaptha.com/)
 langsung di browser (foto tidak diunggah). Mesin OCR dan data bahasa Indonesia diunduh sekali dari CDN saat fitur
 pertama dipakai. Hasil OCR perlu diperiksa sebelum dimasukkan ke formulir.
@@ -43,5 +52,6 @@ vercel --prod   # deploy produksi
 - `src/schema.js` – daftar isian formulir, data contoh, pengisian otomatis (bin/binti, wali, pemohon)
 - `src/pdf.js` – tata letak setiap formulir PDF
 - `src/main.js` – tampilan, riwayat (localStorage), pratinjau, unduh
+- `src/checks.js` – cek kelengkapan; `src/excel.js` – ekspor/impor Excel
 - `src/scan.js` – fitur foto KK/KTP (OCR); `src/ocrParse.js` – pengurai teks KK/KTP
 - `MODEL N1-N6.pdf` – formulir asli sebagai acuan

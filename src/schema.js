@@ -41,6 +41,14 @@ export const SECTIONS = [
       { name: 'suami.status', label: 'Status perkawinan', type: 'select', options: ['Jejaka', 'Duda', 'Beristri'] },
       { name: 'suami.istriKe', label: 'Beristri ke-', type: 'number', showIf: (d) => d.suami?.status === 'Beristri' },
       { name: 'suami.pasanganTerdahulu', label: 'Nama istri terdahulu', wide: true, showIf: (d) => d.suami?.status !== 'Jejaka' },
+      { name: 'suami.n1Lain', label: 'N1 calon suami diterbitkan desa/kelurahan lain', type: 'checkbox', wide: true },
+      ...[
+        { name: 'suami.n1.desa', label: 'Desa/Kelurahan (N1)' },
+        { name: 'suami.n1.kecamatan', label: 'Kecamatan (N1)' },
+        { name: 'suami.n1.kabupaten', label: 'Kabupaten/Kota (N1)' },
+        { name: 'suami.n1.kepalaDesa', label: 'Nama Kepala Desa/Lurah (N1)' },
+        { name: 'suami.n1.tempat', label: 'Tempat surat N1 dibuat' },
+      ].map((f) => ({ ...f, showIf: (d) => !!d.suami?.n1Lain })),
     ],
   },
   {
@@ -50,6 +58,14 @@ export const SECTIONS = [
       ...person('istri', { bin: 'Binti (nama ayah)', binHint: AUTO_BIN }),
       { name: 'istri.status', label: 'Status perkawinan', type: 'select', options: ['Perawan', 'Janda'] },
       { name: 'istri.pasanganTerdahulu', label: 'Nama suami terdahulu', wide: true, showIf: (d) => d.istri?.status === 'Janda' },
+      { name: 'istri.n1Lain', label: 'N1 calon istri diterbitkan desa/kelurahan lain', type: 'checkbox', wide: true },
+      ...[
+        { name: 'istri.n1.desa', label: 'Desa/Kelurahan (N1)' },
+        { name: 'istri.n1.kecamatan', label: 'Kecamatan (N1)' },
+        { name: 'istri.n1.kabupaten', label: 'Kabupaten/Kota (N1)' },
+        { name: 'istri.n1.kepalaDesa', label: 'Nama Kepala Desa/Lurah (N1)' },
+        { name: 'istri.n1.tempat', label: 'Tempat surat N1 dibuat' },
+      ].map((f) => ({ ...f, showIf: (d) => !!d.istri?.n1Lain })),
     ],
   },
   {
@@ -74,7 +90,7 @@ export const SECTIONS = [
       { name: 'akad.zona', label: 'Zona waktu', type: 'select', options: ['WIB', 'WITA', 'WIT'] },
       { name: 'akad.pemohon', label: 'Nama pemohon (N2)', hint: 'Kosongkan untuk memakai nama calon suami' },
       { name: 'akad.tempat', label: 'Tempat akad nikah', wide: true },
-      { name: 'akad.dokumenTambahan', label: 'Dokumen tambahan (N2 no. 8–13)', type: 'textarea', wide: true, hint: 'Satu dokumen per baris, maksimal 6' },
+      { name: 'akad.dokumenTambahan', label: 'Dokumen tambahan (N2 no. 8–13)', type: 'textarea', wide: true, hint: 'Dokumen yang sesuai keadaan (N5, N6, keterangan wali, akta cerai, dispensasi) sudah ditambahkan otomatis. Tulis di sini dokumen lainnya, satu per baris.' },
     ],
   },
   {
@@ -113,7 +129,33 @@ export const SECTIONS = [
 ];
 
 // Melengkapi data otomatis sebelum dibuat PDF
-export function prepare(raw) {
+// Umur (tahun penuh) pada tanggal tertentu; ref kosong = hari ini
+export function umur(lahirISO, refISO) {
+  const [y, m, d] = String(lahirISO || '').split('-').map(Number);
+  if (!y || !m || !d) return null;
+  const r = refISO ? new Date(refISO + 'T00:00') : new Date();
+  if (isNaN(r)) return null;
+  let u = r.getFullYear() - y;
+  if (r.getMonth() + 1 < m || (r.getMonth() + 1 === m && r.getDate() < d)) u--;
+  return u;
+}
+
+// Dokumen tambahan N2 yang bisa ditentukan dari data
+export function dokumenOtomatis(d, docs = []) {
+  const out = [];
+  const ref = d.akad?.tanggal;
+  if (docs.includes('N5S') || docs.includes('N5I')) out.push('Surat izin orang tua (Model N5)');
+  if ([d.suami, d.istri].some((p) => { const u = umur(p?.tanggalLahir, ref); return u !== null && u < 19; })) {
+    out.push('Penetapan dispensasi kawin dari Pengadilan Agama');
+  }
+  if (docs.includes('N6')) out.push('Surat keterangan kematian suami/istri (Model N6)');
+  else if (d.suami?.status === 'Duda' || d.istri?.status === 'Janda') out.push('Fotokopi akta cerai');
+  if (docs.includes('WALI')) out.push('Surat keterangan wali nikah');
+  if (d.wali && d.wali.dariAyah === false) out.push('Fotokopi KTP wali nikah');
+  return out;
+}
+
+export function prepare(raw, docs = []) {
   const d = structuredClone(raw);
   for (const k of ['surat', 'suami', 'istri', 'akad', 'wali', 'n6']) d[k] ||= {};
   d.ortuSuami ||= {}; d.ortuIstri ||= {};
@@ -121,6 +163,7 @@ export function prepare(raw) {
   d.suami.bin ||= d.ortuSuami.ayah.nama;
   d.istri.bin ||= d.ortuIstri.ayah.nama;
   d.akad.pemohon ||= d.suami.nama;
+  d.akad.dokumenOtomatis = dokumenOtomatis(d, docs);
   if (d.wali.dariAyah) d.wali = { ...d.ortuIstri.ayah, hubungan: 'ayah kandung' };
   return d;
 }

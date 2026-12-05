@@ -173,6 +173,11 @@ const firstMarriage = (p) => ['Jejaka', 'Perawan'].includes(s(p?.status));
 
 function N1(w, d, who) {
   const p = d[who];
+  // N1 bisa diterbitkan desa lain (asal calon): timpa data desa dengan isian khusus N1
+  if (p.n1Lain && p.n1) {
+    const o = Object.fromEntries(Object.entries(p.n1).filter(([, v]) => s(v)));
+    d = { ...d, surat: { ...d.surat, ...o } };
+  }
   const ortu = who === 'suami' ? d.ortuSuami : d.ortuIstri;
   w.model('Model N1');
   headerDesa(w, d);
@@ -230,7 +235,8 @@ function N2(w, d) {
     'Paspoto 2x3=5, 3x4=4, 4x6=1 lembar berlatar belakang biru',
     'Fotocopi KTP 2 Orang Saksi Nikah',
   ];
-  const tambahan = s(a.dokumenTambahan).split('\n').map(s).filter(Boolean).slice(0, 6);
+  const manual = s(a.dokumenTambahan).split('\n').map(s).filter(Boolean);
+  const tambahan = [...new Set([...(a.dokumenOtomatis || []), ...manual])].slice(0, 6);
   tetap.forEach((t, i) => w.line(`${i + 1}. ${t}`));
   for (let i = 0; i < 6; i++) w.line(`${i + 8}. ${tambahan[i] || w.dots(110)}`);
   w.para('Demikian permohonan ini kami sampaikan, kiranya dapat diperiksa, dihadiri dan dicatat sesuai dengan ketentuan perundang-undangan.');

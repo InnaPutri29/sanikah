@@ -1,7 +1,9 @@
 import './style.css';
 import { buildPdf, DOCS } from './pdf.js';
-import { SECTIONS, SAMPLE, prepare } from './schema.js';
+import { SECTIONS, SAMPLE, prepare, umur } from './schema.js';
 import { mountScan } from './scan.js';
+import { periksa } from './checks.js';
+import { exportExcel, importExcel } from './excel.js';
 
 const KEY = 'sanikah.riwayat.v1';
 const ACTIVE = 'sanikah.aktif.v1';
@@ -40,12 +42,12 @@ function renderField(f) {
     }).join('')}</select>`;
   } else {
     const extra = f.nik
-      ? 'inputmode="numeric" maxlength="16" pattern="\\d{16}" placeholder="16 digit"'
+      ? 'data-nik inputmode="numeric" maxlength="16" pattern="\\d{16}" placeholder="16 digit angka" autocomplete="off"'
       : f.placeholder ? `placeholder="${esc(f.placeholder)}"` : '';
     input = `<input type="${f.type || 'text'}" ${attrs} ${extra}>`;
   }
   return `<div class="field${f.wide ? ' wide' : ''}" data-name="${f.name}">
-    <label for="${id}">${esc(f.label)}</label>${input}${f.hint ? `<small>${esc(f.hint)}</small>` : ''}</div>`;
+    <label for="${id}">${esc(f.label)}</label>${input}${f.nik ? '<small class="nik-count"></small>' : ''}${f.hint ? `<small>${esc(f.hint)}</small>` : ''}</div>`;
 }
 
 form.innerHTML = SECTIONS.map((sec) => `
@@ -56,7 +58,8 @@ form.innerHTML = SECTIONS.map((sec) => `
 form.insertAdjacentHTML('afterbegin', '<section class="card scan" id="sec-scan"></section>');
 
 $('#docs').innerHTML = DOCS.map((d) => `
-  <label class="doc"><input type="checkbox" value="${d.id}"><span>${esc(d.label)}</span></label>`).join('');
+  <div class="doc"><label><input type="checkbox" value="${d.id}"><span>${esc(d.label)}</span></label>
+    <button type="button" class="doc-dl" data-dl="${d.id}" title="Unduh formulir ini saja">PDF</button></div>`).join('');
 
 function defaults() {
   const d = {};
@@ -167,6 +170,8 @@ function openEntry(id) {
   writeForm(e.data);
   writeDocs(e.docs || defaultDocs());
   updateVisibility();
+  refreshNikCounts();
+  renderChecks();
   persist();
   renderHistory();
   refreshPreview();
@@ -196,7 +201,7 @@ let lastUrl;
 function makePdf() {
   const ids = DOCS.map((d) => d.id).filter((id) => selectedDocs().includes(id));
   if (!ids.length) return null;
-  return buildPdf(prepare(readForm()), ids);
+  return buildPdf(prepare(readForm(), selectedDocs()), ids);
 }
 
 const refreshPreview = debounce(() => {
@@ -209,16 +214,88 @@ const refreshPreview = debounce(() => {
 }, 700);
 
 $('#btn-download-m').addEventListener('click', () => $('#btn-download').click());
+const fileName = () => titleOf(readForm()).replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ');
+// Konfirmasi bila masih ada isian wajib yang kosong/salah
+function confirmChecks(ids) {
+  const errors = periksa(readForm(), ids).filter((c) => c.level === 'error');
+  return !errors.length || confirm(`Masih ada ${errors.length} isian wajib yang kosong atau salah:\n\n• ${errors.slice(0, 8).map((c) => c.msg).join('\n• ')}${errors.length > 8 ? '\n…' : ''}\n\nTetap unduh PDF?`);
+}
 $('#btn-download').addEventListener('click', () => {
   const pdf = makePdf();
   if (!pdf) return alert('Pilih minimal satu formulir.');
-  const name = titleOf(readForm()).replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ');
-  pdf.save(`SANIKAH - ${name}.pdf`);
+  if (!confirmChecks(selectedDocs())) return;
+  pdf.save(`SANIKAH - ${fileName()}.pdf`);
 });
+$('#docs').addEventListener('click', (e) => {
+  const id = e.target.closest('[data-dl]')?.dataset.dl;
+  if (!id || !confirmChecks([id])) return;
+  buildPdf(prepare(readForm(), selectedDocs()), [id]).save(`SANIKAH - ${id} - ${fileName()}.pdf`);
+});
+
+// ---------- Cek kelengkapan ----------
+let checksOpen = true;
+function renderChecks() {
+  const list = periksa(readForm(), selectedDocs());
+  const box = $('#checks');
+  if (!list.length) { box.innerHTML = '<p class="checks-ok">✓ Data lengkap untuk formulir yang dipilih</p>'; return; }
+  const nErr = list.filter((c) => c.level === 'error').length;
+  const sorted = [...list].sort((a, b) => (a.level === b.level ? 0 : a.level === 'error' ? -1 : 1));
+  box.innerHTML = `<details class="checks"${checksOpen ? ' open' : ''}>
+    <summary>Perlu dicek: <b>${nErr}</b> wajib, <b>${list.length - nErr}</b> catatan</summary>
+    <ul>${sorted.map((c) => `<li class="${c.level}"><button type="button" data-field="${c.field}">${esc(c.msg)}</button></li>`).join('')}</ul>
+  </details>`;
+  box.querySelector('details').addEventListener('toggle', (e) => { checksOpen = e.target.open; });
+}
+$('#checks').addEventListener('click', (e) => {
+  const f = e.target.closest('[data-field]')?.dataset.field;
+  const el = f && form.querySelector(`[name="${f}"]`);
+  if (!el) return;
+  const wrap = el.closest('[hidden]');
+  if (wrap) return toast('Isian ini ada di bagian yang tersembunyi; periksa pilihan di atasnya.');
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => el.focus({ preventScroll: true }), 300);
+});
+
+// ---------- Pemberitahuan singkat ----------
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 5000);
+}
+
+// Umur di bawah 21 -> centang N5 otomatis (hanya saat tanggal lahir/akad diubah)
+function autoN5(changed) {
+  if (!/^(suami|istri)\.tanggalLahir$|^akad\.tanggal$/.test(changed || '')) return;
+  const d = readForm();
+  for (const [k, id, n] of [['suami', 'N5S', 'calon suami'], ['istri', 'N5I', 'calon istri']]) {
+    const u = umur(d[k]?.tanggalLahir, d.akad?.tanggal);
+    const box = document.querySelector(`#docs input[value="${id}"]`);
+    if (u !== null && u >= 10 && u < 21 && !box.checked) {
+      box.checked = true;
+      toast(`Umur ${n} ${u} tahun (di bawah 21): Surat Izin Orang Tua (N5) dicentang otomatis.`);
+    }
+  }
+}
+
+// NIK: buang selain angka, batasi 16 digit, tampilkan penghitung
+function nikInput(el) {
+  const clean = el.value.replace(/\D/g, '').slice(0, 16);
+  if (clean !== el.value) el.value = clean;
+  const c = el.parentElement.querySelector('.nik-count');
+  if (c) {
+    c.textContent = clean ? `${clean.length}/16 digit` : '';
+    c.classList.toggle('ok', clean.length === 16);
+  }
+}
+document.addEventListener('input', (e) => { if (e.target.matches?.('[data-nik]')) nikInput(e.target); }, true);
+const refreshNikCounts = () => form.querySelectorAll('[data-nik]').forEach(nikInput);
 
 // ---------- Event ----------
 
-const onChange = () => { updateVisibility(); autosave(); refreshPreview(); };
+const onChange = (e) => { autoN5(e?.target?.name); updateVisibility(); autosave(); refreshPreview(); renderChecks(); };
 form.addEventListener('input', onChange);
 form.addEventListener('change', onChange);
 $('#docs').addEventListener('change', onChange);
@@ -257,6 +334,34 @@ $('#btn-export').addEventListener('click', () => {
   a.download = `sanikah-cadangan-${todayISO()}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+$('#btn-xls-export').addEventListener('click', async () => {
+  const list = items.filter((e) => !isEmptyEntry(e));
+  if (!list.length) return alert('Belum ada data untuk diekspor.');
+  try { await exportExcel(list, `sanikah-data-${todayISO()}.xlsx`); } catch (err) { console.error(err); alert('Gagal membuat file Excel.'); }
+});
+$('#file-xls').addEventListener('change', async (ev) => {
+  const file = ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  try {
+    const rows = await importExcel(file);
+    if (!rows.length) return alert('Tidak ada baris data yang bisa dibaca. Pastikan memakai format hasil "Ekspor Excel".');
+    let added = 0, updated = 0;
+    const now = Date.now();
+    rows.forEach((r) => {
+      const ex = r.id && items.find((e) => e.id === r.id);
+      if (ex) { ex.data = { ...defaults(), ...r.data }; if (r.docs) ex.docs = r.docs; ex.updatedAt = now; updated++; }
+      else { items.push({ id: crypto.randomUUID(), createdAt: now, updatedAt: now, data: { ...defaults(), ...r.data }, docs: r.docs || defaultDocs() }); added++; }
+    });
+    persist();
+    if (current()) openEntry(currentId); else renderHistory();
+    alert(`Impor Excel selesai: ${added} data baru, ${updated} data diperbarui.`);
+  } catch (err) {
+    console.error(err);
+    alert('File Excel tidak bisa dibaca.');
+  }
 });
 
 $('#file-import').addEventListener('change', async (ev) => {

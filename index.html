@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Isi data sekali, cetak formulir nikah Model N1, N2, N4, N5, N6 dan Surat Keterangan Wali Nikah dalam satu PDF." />
     <title>SANIKAH · Generator Formulir Nikah</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23166b4f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='18' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#166b4f" />
   </head>
   <body>
     <header class="top">
@@ -28,8 +30,10 @@
         <input type="search" id="search" placeholder="Cari nama calon…" aria-label="Cari riwayat" />
         <ul id="history" class="history"></ul>
         <div class="panel-foot">
+          <button type="button" id="btn-xls-export" class="btn small ghost">Ekspor Excel</button>
+          <label class="btn small ghost">Impor Excel<input type="file" id="file-xls" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden /></label>
           <button type="button" id="btn-export" class="btn small ghost">Ekspor cadangan</button>
-          <label class="btn small ghost">Impor<input type="file" id="file-import" accept=".json,application/json" hidden /></label>
+          <label class="btn small ghost">Impor cadangan<input type="file" id="file-import" accept=".json,application/json" hidden /></label>
         </div>
         <p class="note">Data tersimpan otomatis <b>di browser ini saja</b>, tidak dikirim ke server. Membersihkan data browser akan menghapusnya, jadi ekspor cadangan secara berkala.</p>
       </aside>
@@ -39,6 +43,7 @@
       <aside class="panel output-panel">
         <h2>Formulir yang dicetak</h2>
         <div id="docs" class="docs"></div>
+        <div id="checks" aria-live="polite"></div>
         <div class="actions">
           <button type="button" id="btn-download" class="btn primary">Unduh PDF</button>
           <button type="button" id="btn-sample" class="btn ghost">Isi data contoh</button>
@@ -46,6 +51,8 @@
         <iframe id="preview" title="Pratinjau PDF"></iframe>
       </aside>
     </main>
+
+    <div id="toast" class="toast" role="status" hidden></div>
 
     <div class="mobile-bar">
       <a href="#docs" class="btn ghost">Pilih formulir</a>
