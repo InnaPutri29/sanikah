@@ -115,10 +115,16 @@ const current = () => items.find((e) => e.id === currentId);
 const titleOf = (d) => {
   const a = d?.suami?.nama?.trim();
   const b = d?.istri?.nama?.trim();
-  return a || b ? `${a || '?'} & ${b || '?'}` : 'Data tanpa nama';
+  return a || b ? `${a || '?'} & ${b || '?'}` : UNNAMED;
 };
 
+const UNNAMED = 'Data tanpa nama';
+const isEmptyEntry = (e) => titleOf(e.data) === UNNAMED;
+// Draf tanpa nama tidak disimpan di riwayat, kecuali yang sedang dibuka
+const prune = () => { items = items.filter((e) => !isEmptyEntry(e) || e.id === currentId); };
+
 function persist() {
+  prune();
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
     localStorage.setItem(ACTIVE, currentId);
@@ -137,7 +143,8 @@ function fmtTime(ms) {
 
 function renderHistory() {
   const q = $('#search').value.trim().toLowerCase();
-  const list = [...items]
+  const saved = items.filter((e) => !isEmptyEntry(e));
+  const list = [...saved]
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .filter((e) => !q || titleOf(e.data).toLowerCase().includes(q));
   $('#history').innerHTML = list.length
@@ -149,8 +156,8 @@ function renderHistory() {
         </button>
         <button type="button" class="del" data-del="${e.id}" title="Hapus data ini" aria-label="Hapus">×</button>
       </li>`).join('')
-    : '<li class="empty">Belum ada data.</li>';
-  $('#count').textContent = items.length;
+    : `<li class="empty">${saved.length ? 'Tidak ada yang cocok.' : 'Belum ada data tersimpan. Data muncul di sini setelah nama calon suami/istri diisi.'}</li>`;
+  $('#count').textContent = saved.length;
 }
 
 function openEntry(id) {
