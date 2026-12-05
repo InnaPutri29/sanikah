@@ -199,6 +199,7 @@ const refreshPreview = debounce(() => {
   frame.src = lastUrl ? `${lastUrl}#view=FitH` : 'about:blank';
 }, 700);
 
+$('#btn-download-m').addEventListener('click', () => $('#btn-download').click());
 $('#btn-download').addEventListener('click', () => {
   const pdf = makePdf();
   if (!pdf) return alert('Pilih minimal satu formulir.');
