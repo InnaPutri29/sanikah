@@ -13,6 +13,10 @@ PDF dibuat di browser (jsPDF), tanpa server dan tanpa database. Data tersimpan o
 `localStorage` browser sebagai **Riwayat**, jadi bisa dibuka dan diperbaiki lagi nanti.
 Gunakan **Ekspor cadangan / Impor** untuk memindahkan data ke perangkat lain.
 
+**Isi otomatis dari foto KK/KTP (beta):** foto dibaca dengan OCR [Tesseract.js](https://tesseract.projectnaptha.com/)
+langsung di browser (foto tidak diunggah). Mesin OCR dan data bahasa Indonesia diunduh sekali dari CDN saat fitur
+pertama dipakai. Hasil OCR perlu diperiksa sebelum dimasukkan ke formulir.
+
 ## Menjalankan di komputer
 
 ```bash
@@ -39,4 +43,5 @@ vercel --prod   # deploy produksi
 - `src/schema.js` – daftar isian formulir, data contoh, pengisian otomatis (bin/binti, wali, pemohon)
 - `src/pdf.js` – tata letak setiap formulir PDF
 - `src/main.js` – tampilan, riwayat (localStorage), pratinjau, unduh
+- `src/scan.js` – fitur foto KK/KTP (OCR); `src/ocrParse.js` – pengurai teks KK/KTP
 - `MODEL N1-N6.pdf` – formulir asli sebagai acuan

@@ -1,6 +1,7 @@
 import './style.css';
 import { buildPdf, DOCS } from './pdf.js';
 import { SECTIONS, SAMPLE, prepare } from './schema.js';
+import { mountScan } from './scan.js';
 
 const KEY = 'sanikah.riwayat.v1';
 const ACTIVE = 'sanikah.aktif.v1';
@@ -52,6 +53,7 @@ form.innerHTML = SECTIONS.map((sec) => `
     <header><h2>${esc(sec.title)}</h2>${sec.desc ? `<p>${esc(sec.desc)}</p>` : ''}</header>
     <div class="grid">${sec.fields.map(renderField).join('')}</div>
   </section>`).join('');
+form.insertAdjacentHTML('afterbegin', '<section class="card scan" id="sec-scan"></section>');
 
 $('#docs').innerHTML = DOCS.map((d) => `
   <label class="doc"><input type="checkbox" value="${d.id}"><span>${esc(d.label)}</span></label>`).join('');
@@ -271,6 +273,22 @@ $('#file-import').addEventListener('change', async (ev) => {
 });
 
 window.addEventListener('resize', debounce(refreshPreview, 300));
+
+// Isi otomatis dari foto KK/KTP: hanya kolom yang terbaca (tidak kosong) yang ditimpa
+mountScan($('#sec-scan'), {
+  getData: readForm,
+  apply(patch) {
+    const d = readForm();
+    const walk = (o, prefix) => Object.entries(o).forEach(([k, v]) => {
+      const p = prefix ? `${prefix}.${k}` : k;
+      if (v && typeof v === 'object') walk(v, p);
+      else if (v !== '' && v != null) setPath(d, p, v);
+    });
+    walk(patch, '');
+    writeForm(d);
+    onChange();
+  },
+});
 
 // ---------- Mulai ----------
 if (current()) openEntry(currentId);
